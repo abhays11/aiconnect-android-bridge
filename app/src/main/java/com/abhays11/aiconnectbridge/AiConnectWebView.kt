@@ -7,6 +7,7 @@ import androidx.browser.customtabs.CustomTabsIntent
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.webkit.WebViewAssetLoader
 
 /**
  * Hosts the AI Connect web component in a hardened WebView.
@@ -27,20 +28,27 @@ fun AiConnectWebView(modifier: Modifier, onBridgeMessage: (BridgeMessage) -> Uni
                     mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
                 }
                 addJavascriptInterface(JsBridge(onBridgeMessage), "AndroidBridge")
+                // Serve assets/ over https://appassets.androidplatform.net so the
+                // page gets a real https origin (needed by AI Connect) without a server.
+                val assetLoader = WebViewAssetLoader.Builder()
+                    .addPathHandler("/assets/", WebViewAssetLoader.AssetsPathHandler(context))
+                    .build()
                 webViewClient = object : WebViewClient() {
+                    override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest) =
+                        assetLoader.shouldInterceptRequest(request.url)
                     override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
                         val url = request.url
                         return when (url.scheme) {
                             "https" -> {
                                 // Keep the demo page local; send real sites to Custom Tabs.
-                                if (url.host == "aiconnect.local") false
+                                if (url.host == "appassets.androidplatform.net") false
                                 else { openCustomTab(context, url); true }
                             }
                             else -> true // reject intent://, file://, etc.
                         }
                     }
                 }
-                loadUrl("https://aiconnect.local/aiconnect.html")
+                loadUrl("https://appassets.androidplatform.net/assets/aiconnect.html")
             }
         }
     )
