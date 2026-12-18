@@ -22,6 +22,7 @@ dependencies {
     implementation("androidx.activity:activity-compose:1.9.3")
     implementation("androidx.compose.material3:material3")
     implementation("androidx.browser:browser:1.8.0")          // Custom Tabs
+    implementation("androidx.webkit:webkit:1.12.1")           // WebViewAssetLoader
     implementation("com.android.billingclient:billing-ktx:7.1.1") // Play Billing
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.json:json:20240303")
