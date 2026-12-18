@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI Connect in Android WebView</title>
+  <script src="https://cdn.jsdelivr.net/npm/@tensorpass/aiconnect-elements@0.1/dist/aiconnect-elements.js" defer></script>
+</head>
+<body>
+  <h1>Ask anything</h1>
+  <p>Answers run on your own AI account via AI Connect — this Android app holds no API key.</p>
+  <aiconnect-chat variant="inline"
+    system="You are a helpful assistant inside an Android demo app. Keep answers short.">
+  </aiconnect-chat>
+  <script>
+    // Typed in docs/bridge-contract.ts; validated again in Kotlin.
+    const post = (msg) => window.AndroidBridge?.postMessage(JSON.stringify(msg));
+    window.addEventListener('load', () => post({ type: 'ready' }));
+    window.addEventListener('error', (e) =>
+      post({ type: 'error', code: 'page_error', message: String(e.message || 'error') }));
+  </script>
+</body>
+</html>
