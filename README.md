@@ -51,3 +51,14 @@ the paywall shows a graceful "billing unavailable" state.
 
 `BridgeMessageTest` covers parsing/validation of bridge messages — the part
 most likely to break when the TypeScript SDK changes its events.
+
+## Honest limitations
+
+- This is a demo, not a shipped wallet: Billing needs a Play Console
+  subscription product (`aiconnect_pro_monthly`) before a real purchase
+  sheet appears; without it the app says so instead of failing silently.
+- The Keystore vault is exercised from the UI ("Test Keystore vault"
+  encrypts and decrypts a sample), but blobs are not persisted yet —
+  production would store them in DataStore.
+- No Gradle wrapper is committed yet; open the project in Android Studio
+  once and it will generate `gradlew` for command-line builds and tests.
