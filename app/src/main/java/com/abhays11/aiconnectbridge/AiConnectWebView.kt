@@ -2,7 +2,14 @@ package com.abhays11.aiconnectbridge
 
 import android.annotation.SuppressLint
 import android.net.Uri
-import android.webkit.*
+import android.os.Handler
+import android.os.Looper
+import android.webkit.JavascriptInterface
+import android.webkit.WebResourceError
+import android.webkit.WebResourceRequest
+import android.webkit.WebSettings
+import android.webkit.WebView
+import android.webkit.WebViewClient
 import androidx.browser.customtabs.CustomTabsIntent
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -34,6 +41,15 @@ fun AiConnectWebView(modifier: Modifier, onBridgeMessage: (BridgeMessage) -> Uni
                     .addPathHandler("/assets/", WebViewAssetLoader.AssetsPathHandler(context))
                     .build()
                 webViewClient = object : WebViewClient() {
+                    override fun onReceivedError(
+                        view: WebView, request: WebResourceRequest, error: WebResourceError
+                    ) {
+                        if (request.isForMainFrame) {
+                            onBridgeMessage(
+                                BridgeMessage.Error("load_error", error.description?.toString() ?: "Page failed to load")
+                            )
+                        }
+                    }
                     override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest) =
                         assetLoader.shouldInterceptRequest(request.url)
                     override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
@@ -50,6 +66,10 @@ fun AiConnectWebView(modifier: Modifier, onBridgeMessage: (BridgeMessage) -> Uni
                 }
                 loadUrl("https://appassets.androidplatform.net/assets/aiconnect.html")
             }
+        },
+        onRelease = { webView ->
+            webView.removeJavascriptInterface("AndroidBridge")
+            webView.destroy()
         }
     )
 }
@@ -59,8 +79,13 @@ private fun openCustomTab(context: android.content.Context, uri: Uri) {
 }
 
 class JsBridge(private val onMessage: (BridgeMessage) -> Unit) {
+    private val mainHandler = Handler(Looper.getMainLooper())
+
     @JavascriptInterface
     fun postMessage(json: String) {
-        BridgeMessage.parse(json)?.let(onMessage)
+        // @JavascriptInterface runs on a background thread; Compose state
+        // updates belong on the main thread.
+        val message = BridgeMessage.parse(json) ?: return
+        mainHandler.post { onMessage(message) }
     }
 }

@@ -53,9 +53,10 @@ class BillingManager(context: Context) : PurchasesUpdatedListener {
         }
     }
 
-    fun launchPurchase(activity: Activity) {
-        val details = productDetails ?: return
-        val offer = details.subscriptionOfferDetails?.firstOrNull() ?: return
+    /** Returns false when Play has no product to sell (e.g. no Play Console product yet). */
+    fun launchPurchase(activity: Activity): Boolean {
+        val details = productDetails ?: return false
+        val offer = details.subscriptionOfferDetails?.firstOrNull() ?: return false
         val params = BillingFlowParams.newBuilder()
             .setProductDetailsParamsList(listOf(
                 BillingFlowParams.ProductDetailsParams.newBuilder()
@@ -63,7 +64,8 @@ class BillingManager(context: Context) : PurchasesUpdatedListener {
                     .setOfferToken(offer.offerToken)
                     .build()
             )).build()
-        client.launchBillingFlow(activity, params)
+        return client.launchBillingFlow(activity, params).responseCode ==
+            BillingClient.BillingResponseCode.OK
     }
 
     override fun onPurchasesUpdated(result: BillingResult, purchases: List<Purchase>?) {
