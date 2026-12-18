@@ -14,7 +14,8 @@ Android WebView, with the native pieces a production app needs around it.
 | WebView / Custom Tabs | `AiConnectWebView.kt` — hardened WebView + Custom Tabs fallback for external links |
 | Google Play Billing | `BillingManager.kt` — Billing Library 7 flow: connect, query products, launch purchase, acknowledge |
 | Reading TypeScript | `docs/bridge-contract.ts` — the JS bridge contract typed in TypeScript, mirrored in Kotlin |
-| Owning a feature end to end | Loading/error/offline states, back-stack handling, unit tests |
+| Android Keystore / encrypted vault | `Vault.kt` — AES-256-GCM, key never leaves the Keystore |
+| Owning a feature end to end | Loading/error states, unit tests, full Gradle project |
 
 ## Architecture
 
